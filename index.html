@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA y labor pericial</title>
+<meta name="claude:search" content="Sitio de presentación interactivo para una charla de 90 minutos sobre inteligencia artificial aplicada a la labor pericial y sus límites éticos, dirigida a profesionales en ciencias económicas en Argentina. Recorre la historia de la IA, la IA generativa y casos reales con enlaces a las fuentes. Tiene navegación por secciones, filtros de casos, notas del orador y un decálogo para marcar. Estética institucional azul marino, naranja y durazno con tipografía Bitter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400..800;1,400..600&display=swap">
+<style>
+/* VOICE: institucional y claro, como un informe del CeMIACE para una sala de peritos.
+   IDEA: el expediente pericial; cada caso es una ficha con su fuente verificable.
+   PICTURE: la frase pegada en la sentencia de Esquel, enorme, sobre el bloque marino.
+   COLOUR+TYPE: marino #1E2454, naranja #FF7A12, durazno #FDCB8E, crema #FFF7EC, violeta en rótulos; Bitter.
+   LAYOUT: bandas a todo el ancho, encabezado marino como el plan 2027, navegación por secciones. */
+:root{color-scheme:light dark;--bg:light-dark(#FFF7EC,#12163A);--ink:light-dark(#1E2454,#F4EEE4);--soft:light-dark(#3E4470,#C9CDE6);--navy:#1E2454;--orange:#FF7A12;--peach:light-dark(#FDCB8E,#3A2E3A);--peach-ink:light-dark(#1E2454,#FDE3C4);--violet:light-dark(#7A3BA8,#C9A4EA);--line:light-dark(#E8DCCB,#2C3264);--card:light-dark(#FFFFFF,#1A1F4A);--band:light-dark(#FDEBD3,#191E46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Bitter',Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:20px}h3{font-size:20px;line-height:1.25;margin-bottom:8px}
+p{margin:0 0 14px;max-width:70ch}a{color:inherit;text-decoration-color:var(--orange);text-underline-offset:3px;text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.kicker{font-size:13px;font-weight:700;color:var(--violet);margin:0 0 10px}
+.lead{font-size:clamp(19px,2vw,22px);color:var(--soft)}
+.note{display:none;margin-top:18px;padding:12px 16px;border:2px dashed var(--orange);border-radius:4px;font-size:15px;color:var(--soft);max-width:80ch}
+body.notes .note{display:block}.note::before{content:"Nota del orador · ";font-weight:700;color:var(--orange)}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.src a{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--card)}.src a:hover{border-color:var(--orange)}.src a::after{content:" ↗";color:var(--orange)}
+.callout{background:var(--peach);color:var(--peach-ink);border-left:6px solid var(--orange);padding:18px 22px;margin-top:24px}.callout p{margin:0;max-width:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);max-width:1340px;margin:0 auto}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.5px;white-space:nowrap}.brand b{color:var(--orange);font-weight:800}
+.tools{display:flex;gap:8px}.tools button{font:600 14px 'Bitter',serif;color:#fff;background:transparent;border:1px solid #5A6197;border-radius:4px;padding:8px 12px;min-height:40px;cursor:pointer}.tools button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px) 10px;max-width:1340px;margin:0 auto;scrollbar-width:none}
+.nav a{flex:none;font-size:14px;color:#D9DCF0;text-decoration:none;padding:6px 10px;border-radius:4px}.nav a.on{background:#2E3670;color:#fff;box-shadow:inset 0 -3px 0 var(--orange)}
+.strip{display:flex;height:8px}.strip i{display:block}
+</style>
+<header class="top">
+  <div class="bar">
+    <div class="brand">.UBA<b>ECONÓMICAS</b></div>
+    <div class="tools">
+      <button id="bNotes" aria-pressed="false" title="Mostrar u ocultar notas (tecla N)">Notas del orador</button>
+      <button id="bPrev" aria-label="Sección anterior">←</button>
+      <button id="bNext" aria-label="Sección siguiente">→</button>
+    </div>
+    <div class="brand" style="color:var(--orange)">. CeMIACE</div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</header>
+
+<style>
+.cover{background:var(--peach);color:var(--peach-ink);position:relative}
+.cover h1{font-size:clamp(44px,7.5vw,96px);letter-spacing:-1px;margin:6px 0 22px}
+.cover .sub{font-size:clamp(24px,3vw,36px);font-weight:700;line-height:1.15;margin:0 0 28px}
+.cover .rule{width:120px;height:7px;background:var(--orange);margin:0 0 28px}
+.cover .meta{font-size:16px;line-height:1.7}.cover .kicker{color:var(--peach-ink)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:end}
+.thesis{background:var(--navy);color:#fff;padding:32px}.thesis p{font-size:28px;font-weight:700;line-height:1.2;margin:0 0 14px}.thesis span{color:#FDCB8E;font-size:17px;line-height:1.5;display:block}
+.endstrip{display:flex;height:12px;position:absolute;left:0;right:0;bottom:0}
+@media(max-width:800px){.cgrid{grid-template-columns:1fr;gap:28px}}
+</style>
+<section class="band cover" id="inicio" data-t="Inicio">
+  <div class="wrap cgrid">
+    <div>
+      <p class="kicker">CHARLA PARA PROFESIONALES EN CIENCIAS ECONÓMICAS · ARGENTINA · DICIEMBRE DE 2026</p>
+      <h1>IA aplicada a la labor pericial</h1>
+      <p class="sub">Contexto y límites éticos</p>
+      <div class="rule"></div>
+      <p class="meta">Dr. Diego Alejandro Parrás<br>CeMIACE · Facultad de Ciencias Económicas · Universidad de Buenos Aires<br>90 minutos · Usá las flechas ← → o el menú para recorrer las secciones</p>
+    </div>
+    <div class="thesis">
+      <p>El perito firma. Por eso responde.</p>
+      <span>La IA puede ayudar en casi todo el trabajo pericial. El dictamen sigue siendo del perito.</span>
+    </div>
+  </div>
+  <p class="note wrap">Presentarse brevemente y anticipar el hilo de la charla. Todo lo que sigue vuelve a la frase del recuadro.</p>
+  <div class="endstrip" aria-hidden="true"><i style="flex:1;background:#BEE0F2"></i><i style="flex:.6;background:transparent"></i><i style="flex:.6;background:#F5A300"></i><i style="flex:8;background:var(--orange)"></i></div>
+</section>
+
+<style>
+.dark{background:var(--navy);color:#fff}.dark .kicker{color:#FDCB8E}.dark .lead,.dark p{color:#D9DCF0}
+.quote{font-size:clamp(30px,5vw,64px);font-style:italic;font-weight:600;line-height:1.12;color:#fff;margin:10px 0 28px;max-width:22ch}
+.quote::before{content:"“";color:var(--orange)}.quote::after{content:"”";color:var(--orange)}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:36px;border-top:2px solid #3A4380;padding-top:28px}
+.ask h3{font-size:26px;color:#fff}.dark .src a{background:#2A3168;border-color:#3A4380;color:#fff}
+@media(max-width:700px){.ask{grid-template-columns:1fr}}
+</style>
+<section class="band dark" id="apertura" data-t="Apertura">
+  <div class="wrap">
+    <p class="kicker">APERTURA · ESQUEL, CHUBUT · OCTUBRE DE 2025</p>
+    <p>Frase hallada en el punto IV de una sentencia penal que condenaba a 2 años y 6 meses de prisión:</p>
+    <p class="quote">Aquí tienes el punto IV reeditado, sin citas y listo para copiar y pegar</p>
+    <p class="lead">Era la respuesta de un asistente de IA, pegada tal cual en los fundamentos del fallo.</p>
+    <div class="ask">
+      <div><h3>¿Quién decidió: el profesional o la máquina?</h3><p>Y si no se puede saber, ¿qué vale lo que se firmó?</p></div>
+      <div><p>La Cámara Penal de Esquel anuló la condena y remitió las actuaciones al Superior Tribunal. El desenlace aparece en la sección de casos.</p>
+        <div class="src"><a href="https://www.diariojudicial.com/news-101840-al-juez-lo-condeno-chatgpt">Diario Judicial</a><a href="https://www.pensamientopenal.com.ar/fallos/91822-chubut-anulan-fallo-delegacion-jurisdiccional-ia">Pensamiento Penal: el fallo</a></div></div>
+    </div>
+    <p class="note">Abrir con el caso, sin definiciones previas. Dejar la pregunta planteada unos segundos.</p>
+  </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);padding:22px}.card p{font-size:15.5px;color:var(--soft);margin:0}
+.card .n{font-size:15px;font-weight:800;color:var(--violet);display:block;margin-bottom:8px}
+.room{margin-top:32px;background:var(--navy);color:#fff;padding:28px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+.room h3{font-size:clamp(22px,2.6vw,30px);color:#fff;margin:0}.room ul{margin:0;padding-left:20px;color:#FDCB8E;font-weight:600}
+@media(max-width:700px){.room{grid-template-columns:1fr}}
+</style>
+<section class="band" id="pericia" data-t="Labor pericial">
+  <div class="wrap">
+    <p class="kicker">LA LABOR PERICIAL TRADICIONAL</p>
+    <h2>Qué hace el perito contador</h2>
+    <p class="lead">Un piso común para la charla. El diseño de la prueba pericial descansa en un razonamiento que las partes pueden controlar y en un profesional que responde por lo que firma.</p>
+    <div class="cards">
+      <div class="card"><span class="n">01</span><h3>Auxiliar de la justicia</h3><p>Aporta conocimiento técnico que el juez no tiene. Es designado, acepta el cargo y responde por su desempeño.</p></div>
+      <div class="card"><span class="n">02</span><h3>Puntos de pericia</h3><p>Las partes proponen y el juez fija qué se debe responder. El perito contesta eso.</p></div>
+      <div class="card"><span class="n">03</span><h3>Dictamen fundado</h3><p>Explica operaciones, fuentes y criterios. La conclusión se puede rastrear hasta libros y documentación.</p></div>
+      <div class="card"><span class="n">04</span><h3>Control de las partes</h3><p>Pedidos de explicaciones, observaciones e impugnaciones; consultores técnicos de parte.</p></div>
+      <div class="card"><span class="n">05</span><h3>Valoración judicial</h3><p>El juez aprecia el dictamen según la sana crítica: lo convence o no lo convence.</p></div>
+    </div>
+    <div class="room">
+      <h3>Pregunta a la sala: ¿qué es lo que no se puede delegar en una pericia contable?</h3>
+      <ul><li>El criterio profesional</li><li>La fundamentación verificable</li><li>La responsabilidad por la firma</li></ul>
+    </div>
+    <p class="note">Dinámica de 5 minutos. Anotar las respuestas y retomarlas en el decálogo. Marco: códigos procesales (CPCCN y provinciales) y Ley 20.488.</p>
+  </div>
+</section>
+
+<style>
+.tline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:32px;border-top:4px solid var(--navy)}
+.dark .tline{border-top-color:var(--orange)}
+.tl{padding:20px 18px 0 0;position:relative}.tl::before{content:"";position:absolute;top:-11px;left:0;width:18px;height:18px;border-radius:50%;background:var(--orange);border:4px solid var(--bg)}
+.dark .tl::before{border-color:var(--navy)}
+.tl .y{font-size:28px;font-weight:800;color:var(--orange);display:block;margin-bottom:6px}.tl p{font-size:15.5px;color:var(--soft)}.dark .tl p{color:#C9CDE6}.dark .tl h3{color:#fff}
+.tl a{font-size:14px}
+@media(max-width:800px){.tline{grid-template-columns:1fr;border-top:0;border-left:4px solid var(--navy);padding-left:22px}.dark .tline{border-left-color:var(--orange)}.tl{padding:0 0 18px}.tl::before{left:-33px;top:4px}}
+.vs{width:100%;border-collapse:collapse;margin-top:32px;font-size:16px}.vs th{background:var(--navy);color:#fff;text-align:left;padding:12px 14px}.vs td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}.vs tr:nth-child(odd) td{background:var(--band)}
+</style>
+<section class="band" id="historia" data-t="Historia" style="background:var(--band)">
+  <div class="wrap">
+    <p class="kicker">RECORRIDO HISTÓRICO</p>
+    <h2>Setenta años antes de ChatGPT</h2>
+    <div class="tline">
+      <div class="tl"><span class="y">1950</span><h3>Turing</h3><p>Pregunta si una máquina puede pensar y propone el “juego de imitación”.</p></div>
+      <div class="tl"><span class="y">1956</span><h3>Dartmouth</h3><p>Se acuña el término “inteligencia artificial”.</p></div>
+      <div class="tl"><span class="y">1970–80</span><h3>Sistemas expertos</h3><p>Reglas escritas por especialistas. Después llegan los “inviernos” de la IA.</p></div>
+      <div class="tl"><span class="y">2012</span><h3>Aprendizaje profundo</h3><p>Las redes neuronales aprenden de datos masivos, sin reglas escritas.</p></div>
+      <div class="tl"><span class="y">2017</span><h3>Transformers</h3><p>La arquitectura de los modelos de lenguaje actuales. <a href="https://arxiv.org/abs/1706.03762">Paper original ↗</a></p></div>
+    </div>
+    <h3 style="margin-top:44px;font-size:24px">Dos maneras de “saber” de una máquina</h3>
+    <div class="scroll"><table class="vs stack">
+      <thead><tr><th></th><th>Sistemas expertos (años 80)</th><th>IA generativa (hoy)</th></tr></thead>
+      <tbody>
+      <tr><td><b>Cómo funciona</b></td><td>Reglas “si… entonces…” escritas por personas</td><td>Patrones estadísticos aprendidos de enormes volúmenes de texto</td></tr>
+      <tr><td><b>¿Se puede rastrear la respuesta?</b></td><td>Sí: se ve qué regla se aplicó</td><td>No de forma directa: no hay una regla que mostrar</td></tr>
+      <tr><td><b>¿Da siempre lo mismo?</b></td><td>Sí, con los mismos datos</td><td>No necesariamente</td></tr>
+      <tr><td><b>Cuando no sabe</b></td><td>Se detiene o avisa</td><td>Puede completar con algo verosímil</td></tr>
+      </tbody></table></div>
+    <div class="callout"><p><b>Para la prueba pericial, la diferencia clave es la trazabilidad.</b> Un dictamen tiene que poder ser controlado por las partes.</p></div>
+    <p class="note">Unos 10 minutos. Mostrar que hubo olas de entusiasmo y desencanto; lo nuevo de estos años es la masificación.</p>
+  </div>
+</section>
+
+<style>
+.big{font-size:clamp(30px,4.6vw,56px);font-weight:800;line-height:1.08;color:#fff;margin:44px 0 12px;max-width:20ch}.big em{color:var(--orange);font-style:normal}
+.demo{margin-top:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;background:#2A3168;padding:26px}
+.prompt{font-style:italic;font-size:19px;color:#fff;border-left:4px solid var(--orange);padding-left:14px;margin:8px 0 14px}
+.btn{font:700 15px 'Bitter',serif;background:var(--orange);color:var(--navy);border:0;border-radius:4px;padding:10px 16px;min-height:44px;cursor:pointer}
+.demo ul{margin:0;padding-left:20px;color:#D9DCF0}
+@media(max-width:700px){.demo{grid-template-columns:1fr}}
+</style>
+<section class="band dark" id="generativa" data-t="IA generativa">
+  <div class="wrap">
+    <p class="kicker">EVOLUCIÓN DE LA IA GENERATIVA</p>
+    <h2 style="color:#fff">De conversar a hacer el trabajo</h2>
+    <div class="tline">
+      <div class="tl"><span class="y">Nov 2022</span><h3>ChatGPT</h3><p>La IA conversacional llega al público masivo.</p></div>
+      <div class="tl"><span class="y">2023</span><h3>Modelos más capaces</h3><p>Redactan, resumen y analizan documentos largos.</p></div>
+      <div class="tl"><span class="y">2024</span><h3>Multimodal y razonamiento</h3><p>Leen imágenes, planillas y PDF; “piensan” antes de responder.</p></div>
+      <div class="tl"><span class="y">2025</span><h3>Agentes</h3><p>Ejecutan tareas de varios pasos: buscan, calculan y arman documentos.</p></div>
+      <div class="tl"><span class="y">2026</span><h3>IA integrada</h3><p>Dentro de las herramientas de oficina y de gestión que ya usamos.</p></div>
+    </div>
+    <p class="big">El modelo genera texto <em>plausible</em>, no texto <em>verdadero</em>.</p>
+    <p class="lead">Cuando no tiene el dato, lo completa con algo que suena bien. Eso es una “alucinación”, y puede ser un fallo inventado o una cifra con decimales que no sale de ningún cálculo.</p>
+    <div class="demo">
+      <div><p class="kicker" style="margin:0">DEMO EN VIVO · 3 MINUTOS</p>
+        <p class="prompt" id="prompt">Dame jurisprudencia argentina sobre impugnación de pericia contable, con carátula, tribunal y fecha.</p>
+        <button class="btn" id="bCopy">Copiar el pedido</button> <span id="copied" style="font-size:14px;color:#FDCB8E"></span></div>
+      <div><h3 style="color:#fff">Qué vamos a mirar</h3><ul><li>¿Los fallos existen? Los buscamos en una base oficial.</li><li>¿Las carátulas y las fechas coinciden?</li><li>Si repetimos la pregunta, ¿da lo mismo?</li></ul></div>
+    </div>
+    <p class="note">Usar un chatbot general sin búsqueda web. Repetir la pregunta para mostrar la variabilidad, que es lo que pasó en el caso Weber. Llevar la demo grabada por si falla la conexión.</p>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.chip{font:600 15px 'Bitter',serif;padding:8px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cases{display:grid;gap:18px}
+.case{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--navy);padding:24px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px}
+.case .who{font-size:14px;color:var(--violet);font-weight:700}.case .place{font-size:15px;color:var(--soft)}
+.case h3{font-size:24px}.case .res{font-weight:700;color:var(--ink);background:var(--band);border-left:4px solid var(--orange);padding:10px 14px;margin:10px 0 0;max-width:none}
+.case p{color:var(--soft)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:3px;background:var(--peach);color:var(--peach-ink);margin-top:10px}
+.weber{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0}
+.val{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--orange);min-width:8ch;font-variant-numeric:tabular-nums;white-space:nowrap}
+.val.flash{animation:fl .5s ease}@keyframes fl{from{opacity:0;transform:translateY(6px)}}
+.tries{font-size:14px;color:var(--soft)}
+@media(max-width:700px){.case{grid-template-columns:1fr;gap:10px}}
+</style>
+<section class="band" id="casos" data-t="Casos">
+  <div class="wrap">
+    <p class="kicker">CASOS REALES CON CONSECUENCIAS</p>
+    <h2>Del perito al juez: nadie quedó afuera</h2>
+    <p class="lead">Ordenados de lo más cercano al perito contador a lo más lejano. Cada ficha enlaza a sus fuentes. Todavía no encontramos en Argentina un caso publicado de un perito contador sancionado por usar IA.</p>
+    <div class="chips" role="group" aria-label="Filtrar casos" id="chips"></div>
+    <div class="cases" id="cases"></div>
+    <p class="note">Unos 20 minutos. Weber es el caso más cercano: no hubo jurisprudencia inventada, el problema fue la reproducibilidad. Preguntar a la sala quién podría defender en una audiencia de explicaciones un número que le dio un chatbot.</p>
+  </div>
+</section>
+
+<style>
+.fails{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.fail{background:var(--navy);color:#fff;padding:26px}.fail .n{font-size:44px;font-weight:800;color:var(--orange);line-height:1}.fail h3{color:#fff;font-size:22px;margin:10px 0}.fail p{color:#D9DCF0;font-size:16px}.fail small{color:#FDCB8E;font-size:14px}
+@media(max-width:800px){.fails{grid-template-columns:1fr}}
+</style>
+<section class="band" id="patron" data-t="Patrón" style="background:var(--band)">
+  <div class="wrap">
+    <p class="kicker">LO QUE TIENEN EN COMÚN</p>
+    <h2>Tres fallas que se repiten</h2>
+    <div class="fails">
+      <div class="fail"><div class="n">1</div><h3>No verificar</h3><p>Citas, fallos o estudios que nadie buscó en la fuente.</p><small>Rosario · General Roca · Kohls · Deloitte · Azul</small></div>
+      <div class="fail"><div class="n">2</div><h3>No poder reproducir</h3><p>Números que salen de la herramienta y no de un cálculo propio.</p><small>Weber</small></div>
+      <div class="fail"><div class="n">3</div><h3>No dejar rastro</h3><p>Nadie sabe qué se le pidió a la IA ni qué parte es del profesional.</p><small>Weber · Esquel</small></div>
+    </div>
+    <div class="callout"><p><b>En ningún caso el problema fue la tecnología.</b> Fue lo que hizo, o dejó de hacer, quien firmó.</p></div>
+  </div>
+</section>
+
+<style>
+.ethic{background:var(--peach);color:var(--peach-ink);border-top:8px solid var(--orange)}.ethic h2{font-size:clamp(34px,5.4vw,66px);max-width:18ch}.ethic .kicker{color:var(--violet)}
+.four{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.four span{background:var(--navy);color:#fff;font-weight:700;padding:8px 14px}
+.norm td a{font-weight:600}
+</style>
+<section class="band ethic" id="etica" data-t="Ética">
+  <div class="wrap">
+    <p class="kicker">FIN DE 2026</p>
+    <h2>La técnica ya está resuelta. La responsabilidad, todavía no.</h2>
+    <div class="four"><span>Responsabilidad</span><span>Trazabilidad</span><span>Confidencialidad</span><span>Transparencia</span></div>
+    <p class="note" style="color:var(--peach-ink)">Cualquiera tiene acceso a modelos muy capaces. Lo que falta resolver es quién responde, cómo se controla, qué datos se exponen y cuándo hay que informar el uso de IA.</p>
+  </div>
+</section>
+<section class="band" id="marco" data-t="Marco">
+  <div class="wrap">
+    <p class="kicker">MARCO ARGENTINO</p>
+    <h2>Qué dicen las normas y guías hoy</h2>
+    <div class="scroll"><table class="vs stack norm">
+      <thead><tr><th>Fuente</th><th>Qué establece para el perito</th><th>Ver</th></tr></thead>
+      <tbody>
+      <tr><td><b>CPCECABA · Tribunal de Ética Profesional</b><br>Lineamientos sobre IA (nov. 2025)</td><td>Apego a la verdad y calidad del servicio. La responsabilidad por lo que se firma es personal e indelegable (art. 5 del Código de Ética).</td><td><a href="https://trivia.consejo.org.ar/ficha/527483-tribunal_de_etica_profesional">Lineamientos ↗</a></td></tr>
+      <tr><td><b>SCBA · Res. 1719/2026</b><br>Proyecto de reglamento de IA</td><td>Alcanza también a los auxiliares de la justicia. Clasifica sistemas en bajo riesgo, alto riesgo y prohibidos. Mientras no se apruebe la versión definitiva, es orientador y no vinculante.</td><td><a href="https://www.scba.gov.ar/institucional/nota.asp?id=59397">SCBA ↗</a> · <a href="https://www.infobae.com/sociedad/2026/06/25/la-suprema-corte-bonaerense-busca-regular-el-uso-de-la-ia-en-tribunales-y-abre-un-proceso-de-consulta-publica/">Infobae ↗</a></td></tr>
+      <tr><td><b>STJ Chubut · Acuerdo Plenario 5435/2025</b></td><td>Preservar la confidencialidad y dejar registro explícito del uso de IA en el proceso.</td><td><a href="https://www.losandes.com.ar/sociedad/anulan-una-condena-porque-el-juez-utilizo-inteligencia-artificial-los-fundamentos-del-fallo-n5966682">Los Andes ↗</a></td></tr>
+      <tr><td><b>Chaco · Res. STJ 961/2025</b></td><td>Guía para el uso de IA en el Poder Judicial provincial.</td><td><a href="https://www.diariojudicial.com/news-102634-jueces-frente-a-la-inteligencia-artificial-entre-la-innovacion-la-etica-y-la-regulacion">Diario Judicial ↗</a></td></tr>
+      <tr><td><b>Ley 25.326 y secreto profesional</b></td><td>No cargar datos del expediente en herramientas que los usan para entrenar modelos.</td><td></td></tr>
+      <tr><td><b>CIPPEC · Gobernar la IA en la Justicia</b> (2026)</td><td>Lineamientos para una adopción responsable en el sistema judicial argentino.</td><td><a href="https://www.cippec.org/wp-content/uploads/2026/06/DPP-249_EyG_Gobernar-la-inteligencia-artificial-en-la-Justicia-1.pdf">Documento ↗</a></td></tr>
+      </tbody></table></div>
+    <div class="callout"><p>Antes de la charla, confirmar si la SCBA ya aprobó la versión definitiva del reglamento.</p></div>
+  </div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.rule{display:flex;gap:16px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);padding:18px;cursor:pointer;font:inherit;color:inherit;min-height:44px}
+.rule .n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--peach);color:var(--peach-ink)}
+.rule p{margin:0;font-size:15.5px;color:var(--soft)}.rule h3{margin-bottom:4px}
+.rule[aria-pressed=true]{border-color:var(--orange);box-shadow:inset 6px 0 0 var(--orange)}.rule[aria-pressed=true] .n{background:var(--orange);color:var(--navy)}
+.count{font-weight:700;margin-top:16px}
+@media(max-width:700px){.rules{grid-template-columns:1fr}}
+</style>
+<section class="band" id="decalogo" data-t="Decálogo" style="background:var(--band)">
+  <div class="wrap">
+    <p class="kicker">CIERRE PRÁCTICO</p>
+    <h2>Seis reglas para el perito que usa IA</h2>
+    <p class="lead">Tocá cada regla para marcarla a medida que la repasamos. Cada una sale de un caso.</p>
+    <div class="rules" id="rules"></div>
+    <p class="count" id="count"></p>
+    <p class="note">Volver a las respuestas que dio la sala en “¿qué no se puede delegar?” y mostrar cómo coinciden con estas reglas.</p>
+  </div>
+</section>
+
+<style>
+.start .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:24px}
+.res-card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--orange);padding:22px;display:flex;flex-direction:column}
+.res-card .meta{font-size:14px;color:var(--violet);font-weight:700;margin-bottom:6px}.res-card p{font-size:15.5px;color:var(--soft)}
+.res-card a.go{margin-top:auto;align-self:flex-start;font-weight:700;text-decoration:none;background:var(--navy);color:#fff;padding:10px 14px;border-radius:4px;min-height:44px;display:inline-flex;align-items:center}.res-card a.go::after{content:" ↗";color:var(--orange)}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.step{text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);padding:18px;cursor:pointer;min-height:44px}
+.step .w{font-size:14px;font-weight:800;color:var(--orange);display:block;margin-bottom:6px}.step p{font-size:15px;color:var(--soft);margin:0}
+.step[aria-pressed=true]{border-color:var(--orange);box-shadow:inset 0 6px 0 var(--orange)}.step[aria-pressed=true] .w::after{content:" · hecho"}
+.prompts{display:grid;gap:12px;margin-top:24px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.pr p{margin:0;font-style:italic;color:var(--ink);max-width:none}.pr small{display:block;font-style:normal;color:var(--soft);font-size:14px;margin-top:4px}
+.cp{font:700 14px 'Bitter',serif;background:var(--peach);color:var(--peach-ink);border:0;border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tools4{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tools4 a{font-size:15px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--card)}.tools4 a::after{content:" ↗";color:var(--orange)}
+.start h3.sub{font-size:24px;margin-top:48px}
+@media(max-width:800px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.route{grid-template-columns:1fr}.pr{grid-template-columns:1fr}}
+</style>
+<section class="band start" id="empezar" data-t="Para empezar">
+  <div class="wrap">
+    <p class="kicker">MATERIAL PARA QUIENES TODAVÍA NO USAN IA</p>
+    <h2>Por dónde empezar</h2>
+    <p class="lead">Cursos gratuitos, un recorrido de cuatro semanas y ejercicios para practicar sin riesgo. La regla de oro: practicar siempre con información pública o inventada, nunca con datos de un expediente.</p>
+
+    <h3 class="sub">1. Cinco cursos gratuitos</h3>
+    <div class="grid3">
+      <div class="res-card"><div class="meta">En español · 45 minutos</div><h3>Introducción a la IA generativa</h3><p>Curso breve de Google que explica qué es la IA generativa, cómo se usa y en qué se diferencia del aprendizaje automático tradicional.</p><a class="go" href="https://www.skills.google/course_templates/536?locale=es">Ir al curso</a></div>
+      <div class="res-card"><div class="meta">En español · varias semanas, a tu ritmo</div><h3>Elementos de la IA</h3><p>Curso de la Universidad de Helsinki pensado para el público general, sin programación. Es ideal para entender los fundamentos con calma.</p><a class="go" href="https://www.elementsofai.com">Ir al curso</a></div>
+      <div class="res-card"><div class="meta">En inglés · gratuito · con certificado</div><h3>Claude 101</h3><p>Curso de Anthropic para usar Claude en tareas de trabajo cotidianas: la primera conversación, cómo obtener mejores resultados, proyectos y artifacts. No requiere conocimientos técnicos.</p><a class="go" href="https://anthropic.skilljar.com/claude-101">Ir al curso</a></div>
+      <div class="res-card"><div class="meta">En inglés · 3 a 4 horas · con certificado</div><h3>AI Fluency: Framework &amp; Foundations</h3><p>Curso de Anthropic sobre cómo trabajar con IA de forma eficaz, ética y segura: qué delegar, cómo pedir y cómo evaluar lo que devuelve.</p><a class="go" href="https://anthropic.skilljar.com/ai-fluency-framework-foundations">Ir al curso</a></div>
+      <div class="res-card"><div class="meta">Varios idiomas · requiere cuenta de ChatGPT</div><h3>OpenAI Academy</h3><p>Cursos gratuitos y a tu ritmo para aplicar la IA en el trabajo, sin conocimientos técnicos previos.</p><a class="go" href="https://academy.openai.com">Ir a la Academy</a></div>
+    </div>
+
+    <h3 class="sub">2. Un recorrido de cuatro semanas</h3>
+    <p>Tocá cada semana para marcarla como hecha.</p>
+    <div class="route" id="route">
+      <button class="step" aria-pressed="false"><span class="w">Semana 1</span><h3>Conocer</h3><p>Hacer el curso de Google (45 minutos) y abrir una cuenta gratuita en una herramienta.</p></button>
+      <button class="step" aria-pressed="false"><span class="w">Semana 2</span><h3>Conversar</h3><p>Usarla diez minutos por día con temas cotidianos: explicar, resumir, redactar un mail.</p></button>
+      <button class="step" aria-pressed="false"><span class="w">Semana 3</span><h3>Desconfiar</h3><p>Pedirle fuentes y verificarlas. Repetir una misma pregunta y comparar las respuestas.</p></button>
+      <button class="step" aria-pressed="false"><span class="w">Semana 4</span><h3>Aplicar</h3><p>Probarla en una tarea real con datos inventados o públicos y revisar todo lo que produce.</p></button>
+    </div>
+
+    <h3 class="sub">3. Ejercicios para copiar y probar</h3>
+    <div class="prompts" id="prompts">
+      <div class="pr"><p>Explicame qué es una “alucinación” de la inteligencia artificial con un ejemplo de la profesión contable.<small>Para entender el riesgo principal.</small></p><button class="cp">Copiar</button></div>
+      <div class="pr"><p>Armá un caso ficticio de una pyme con ventas mensuales de un año y calculá la variación interanual. Mostrame cada paso del cálculo.<small>Después rehacé el cálculo vos en una planilla y compará.</small></p><button class="cp">Copiar</button></div>
+      <div class="pr"><p>¿Qué normas argentinas regulan la actuación del perito contador? Indicá la fuente exacta de cada una.<small>Verificá cada fuente: es el ejercicio del caso Weber y de Rosario.</small></p><button class="cp">Copiar</button></div>
+      <div class="pr"><p>Revisá este texto que escribí y señalá errores de redacción sin cambiar el sentido: [pegá un párrafo tuyo sin datos reales de clientes].<small>Un uso útil y de bajo riesgo.</small></p><button class="cp">Copiar</button></div>
+    </div>
+
+    <h3 class="sub">4. Herramientas con versión gratuita</h3>
+    <p>Todas sirven para empezar. Antes de cargar cualquier documento, revisá en la configuración si tus conversaciones se usan para entrenar el modelo.</p>
+    <div class="tools4"><a href="https://chatgpt.com">ChatGPT</a><a href="https://claude.ai">Claude</a><a href="https://gemini.google.com">Gemini</a><a href="https://copilot.microsoft.com">Copilot</a></div>
+
+    <p class="note">Mostrar esta sección al final para quienes no usan IA y dejar el enlace del sitio en la pantalla durante las preguntas.</p>
+  </div>
+</section>
+<script>
+{
+document.getElementById('route').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+document.getElementById('prompts').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const p=b.parentElement.querySelector('p').firstChild.textContent.trim();try{await navigator.clipboard.writeText(p);b.textContent='Copiado'}catch(err){b.textContent='Copialo a mano'}setTimeout(()=>{b.textContent='Copiar'},2000)});
+}
+</script>
+
+<style>
+.close{position:relative}.close h2{color:#fff;font-size:clamp(34px,5.4vw,66px);max-width:20ch}
+.contact{margin-top:28px;font-size:16px;color:#C9CDE6}
+</style>
+<section class="band dark close" id="cierre" data-t="Cierre">
+  <div class="wrap">
+    <p class="kicker">PARA LLEVARSE</p>
+    <h2>La IA puede ayudar a hacer la pericia. No puede firmarla.</h2>
+    <p class="lead">Todavía no encontramos en Argentina un caso publicado de un perito contador sancionado por usar IA. Que el primero no sea de esta sala.</p>
+    <p class="contact">Preguntas · Dr. Diego Alejandro Parrás · CeMIACE · FCE-UBA<br>cemiace.economicas.uba.ar · inteligenciaartificial@economicas.uba.ar</p>
+  </div>
+  <div class="endstrip" aria-hidden="true"><i style="flex:1;background:#BEE0F2"></i><i style="flex:.6;background:transparent"></i><i style="flex:.6;background:#F5A300"></i><i style="flex:8;background:var(--orange)"></i></div>
+</section>
+
+<script>
+{
+const CASES=[
+ {g:'perito',who:'Perito en daños',place:'Nueva York, octubre de 2024',t:'Matter of Weber',
+  d:'El perito admitió que usó Copilot para “chequear” sus cálculos de daños en un fideicomiso. No recordaba los prompts ni podía explicar cómo calculaba la herramienta. El juez repitió la consulta en su computadora y obtuvo resultados distintos.',
+  weber:true,res:'Opinión no creíble y cálculo de daños rechazado. El problema fue un cálculo que no se podía reproducir.',
+  src:[['Volokh Conspiracy (Reason)','https://reason.com/volokh/2024/10/16/n-y-court-opines-on-use-of-ai-by-experts/'],['Eric Goldman','https://blog.ericgoldman.org/?p=26930'],['AICPA & CIMA','https://www.aicpa-cima.com/news/article/expert-witness-used-copilot-to-cross-check-calculations-irking-judge']]},
+ {g:'perito',who:'Perito académico',place:'Minnesota, enero de 2025',t:'Kohls v. Ellison',
+  d:'Un profesor de Stanford, experto en desinformación, redactó su declaración con ayuda de GPT-4o. El texto citaba dos artículos académicos que no existen y atribuía mal la autoría de un tercero.',
+  res:'Declaración excluida: las fuentes falsas sin verificar destruyeron su credibilidad ante el tribunal.',
+  src:[['Resolución (Justia, PDF)','https://cases.justia.com/federal/district-courts/minnesota/mndce/0:2024cv03754/220348/46/0.pdf'],['Bracewell','https://bracewell.com/resources/the-irony-using-generative-ai-in-a-case-about-the-dangers-of-generative-ai']]},
+ {g:'consultora',who:'Consultora Big Four',place:'Australia, 2025',t:'Deloitte · gobierno australiano',
+  d:'Informe de 237 páginas por AUD 440.000 con referencias a trabajos académicos inexistentes y una cita inventada de un tribunal federal. La versión corregida declaró el uso de Azure OpenAI.',
+  res:'Devolución de la última cuota del contrato.',
+  src:[['Fortune','https://fortune.com/2025/10/07/deloitte-ai-australia-government-report-hallucinations-technology-290000-refund/'],['The Register','https://www.theregister.com/2025/10/06/deloitte_ai_report_australia/']]},
+ {g:'consultora',who:'Consultora Big Four',place:'Canadá, 2025–2026',t:'Deloitte · Terranova y Labrador',
+  d:'Plan de recursos humanos en salud de unos CAD 1,6 millones con al menos cuatro citas a estudios que no existen. Investigadores citados negaron ser autores.',
+  res:'Corrección del informe y rediseño del proceso provincial de contrataciones.',
+  src:[['CTV News','https://www.ctvnews.ca/canada/newfoundland-and-labrador/article/nl-government-pledges-strict-review-on-ai-use-after-more-false-citations-found-in-reports/'],['CP24 (marzo 2026)','https://www.cp24.com/news/canada/2026/03/11/newfoundland-and-labrador-overhauls-procurement-after-report-errors-thought-to-be-ai/']]},
+ {g:'abogado',who:'Abogado',place:'Rosario, 2025',t:'Cámara Civil y Comercial de Rosario',
+  d:'El tribunal pidió al letrado la fuente de sus citas. Respondió que había usado un sistema de IA y volcado el resultado.',
+  res:'Llamado de atención sobre el uso irreflexivo de la IA.',
+  src:[['Diario Judicial','https://www.diariojudicial.com/news-101403-las-citas-falsas-con-chatgpt-llegaron-a-argentina'],['Diario Constitucional','https://www.diarioconstitucional.cl/2025/08/24/tribunal-argentino-advierte-sobre-uso-irreflexivo-de-inteligencia-artificial-en-redaccion-de-escritos-judiciales/']]},
+ {g:'abogado',who:'Abogados',place:'General Roca, 2025',t:'“M.J.L. c/ Peugeot Citroën Argentina”',
+  d:'La Cámara detectó 26 citas inexistentes en un escrito y recordó que los resultados de la IA deben cotejarse siempre.',
+  res:'Sin honorarios por ese trabajo.',
+  src:[['Diario Judicial','https://www.diariojudicial.com/news-101653-sin-honorarios-por-citas-falsas-con-chatgpt'],['Marval O’Farrell Mairal','https://www.marval.com/publicacion/tribunales-advierten-por-citas-falsas-creadas-con-ia-17356']]},
+ {g:'abogado',who:'Abogada',place:'Tucumán, 2026',t:'Sanción por jurisprudencia inexistente',
+  d:'Un tribunal tucumano sancionó a una abogada por citar fallos que no existían.',
+  res:'Sanción procesal y económica.',
+  src:[['abogados.com.ar','https://abogados.com.ar/index.php/inteligencia-artificial-y-la-responsabilidad-profesional/38507']]},
+ {g:'abogado',who:'Abogado',place:'Fuero laboral, octubre de 2026',t:'Remisión al tribunal de ética',
+  d:'Un tribunal de apelación laboral confirmó la sentencia y ordenó remitir copias del memorial con fallos falsos al órgano de ética profesional.',
+  res:'Proceso disciplinario.',
+  src:[['Diario Constitucional','https://www.diarioconstitucional.cl/2026/10/03/justicia-argentina-remite-abogado-a-tribunal-de-etica-por-citar-fallos-falsos-creados-con-inteligencia-artificial/']]},
+ {g:'juez',who:'Juez penal',place:'Esquel, 2025 → STJ Chubut, marzo de 2026',t:'“Provincia del Chubut c/ P.R.A.”',
+  d:'La Cámara Penal anuló la condena por el uso de IA en los fundamentos. En marzo de 2026 el Superior Tribunal revocó esa nulidad: exige una violación sustancial de garantías o un daño concreto, y no poder reconstruir el razonamiento no alcanza por sí solo.',
+  res:'La IA no invalida automáticamente un trabajo, pero lo expone a cuestionamientos que no hacían falta.',
+  src:[['Pensamiento Penal','https://www.pensamientopenal.com.ar/fallos/91822-chubut-anulan-fallo-delegacion-jurisdiccional-ia'],['Allende & Brea: la revocación','https://allende.com/privacidad-y-ciberseguridad/argentina-el-tribunal-supremo-de-una-provincia-revoca-la-nulidad-de-una-sentencia-cuestionada-por-presunto-uso-de-ia-04-27-2026/'],['Fallo del STJ (PDF)','https://www.pensamientopenal.com.ar/system/files/Documento_Editado3194.pdf']]},
+ {g:'juez',who:'Juez de familia',place:'Azul, 2026',t:'Cámara Civil y Comercial de Azul',
+  d:'La Cámara invalidó una resolución de primera instancia redactada con IA que se apoyaba en jurisprudencia y doctrina falsas.',
+  res:'Resolución anulada.',
+  src:[['Diario Constitucional','https://www.diarioconstitucional.cl/2026/04/25/tribunal-argentino-anula-resolucion-judicial-redactada-con-inteligencia-artificial-por-contener-jurisprudencia-falsa/'],['Marval O’Farrell Mairal','https://www.marval.com/Publicacion/anulan-fallo-por-citas-no-verificadas-con-uso-de-ia-17638']]}
+];
+const GROUPS=[['todos','Todos'],['perito','Peritos'],['consultora','Consultoras'],['abogado','Abogados'],['juez','Jueces']];
+const LABEL={perito:'Perito',consultora:'Consultora',abogado:'Abogacía',juez:'Magistratura'};
+const WEBER=['$949.070,97','$948.209,63','≈ $951.000'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chips=document.getElementById('chips'),box=document.getElementById('cases');
+let filt='todos',wi=0;
+function renderChips(){chips.innerHTML=GROUPS.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===filt}">${l} (${k==='todos'?CASES.length:CASES.filter(c=>c.g===k).length})</button>`).join('')}
+function renderCases(){box.innerHTML=CASES.filter(c=>filt==='todos'||c.g===filt).map(c=>`<article class="case">
+ <div><div class="who">${esc(c.who)}</div><div class="place">${esc(c.place)}</div><span class="tag">${LABEL[c.g]}</span></div>
+ <div><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p>
+ ${c.weber?`<div class="weber"><span class="val" id="wval" aria-live="polite">${WEBER[wi]}</span><button class="btn" id="wbtn">Repetir la consulta</button><span class="tries" id="wtries">Respuesta ${wi+1} de 3</span></div>`:''}
+ <p class="res">${esc(c.res)}</p>
+ <div class="src">${c.src.map(([n,u])=>`<a href="${esc(u)}">${esc(n)}</a>`).join('')}</div></div></article>`).join('')}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;renderChips();renderCases()});
+box.addEventListener('click',e=>{if(!e.target.closest('#wbtn'))return;wi=(wi+1)%3;const v=document.getElementById('wval');v.textContent=WEBER[wi];v.classList.remove('flash');void v.offsetWidth;v.classList.add('flash');document.getElementById('wtries').textContent=`Respuesta ${wi+1} de 3`});
+renderChips();renderCases();
+
+const RULES=[['Nada que no puedas verificar','Cada cita, fallo o dato, buscado en su fuente. (Rosario, General Roca)'],['Nada que no puedas reproducir','Todo cálculo tiene que poder rehacerse sin la IA. (Weber)'],['Guardá prompts y versiones','Te los pueden pedir en una audiencia de explicaciones. (Weber)'],['Cuidá los datos del expediente','Nada en herramientas que entrenan con lo que cargás. (SCBA, Ley 25.326)'],['Declará el uso cuando sea relevante','Transparencia antes que sorpresa. (Chubut, Deloitte)'],['Lo que se firma no se delega','Art. 5 del Código de Ética: responsabilidad personal e indelegable.']];
+const rbox=document.getElementById('rules'),cnt=document.getElementById('count');const done=new Set();
+function renderRules(){rbox.innerHTML=RULES.map(([h,p],i)=>`<button class="rule" data-i="${i}" aria-pressed="${done.has(i)}"><span class="n">${i+1}</span><span><h3>${h}</h3><p>${p}</p></span></button>`).join('');cnt.textContent=`${done.size} de ${RULES.length} reglas repasadas`}
+rbox.addEventListener('click',e=>{const b=e.target.closest('.rule');if(!b)return;const i=+b.dataset.i;done.has(i)?done.delete(i):done.add(i);renderRules()});
+renderRules();
+
+document.getElementById('bCopy').addEventListener('click',async()=>{const t=document.getElementById('prompt').textContent;const m=document.getElementById('copied');try{await navigator.clipboard.writeText(t);m.textContent='Copiado'}catch(err){m.textContent='Seleccioná el texto y copialo a mano'}});
+
+const secs=[...document.querySelectorAll('section[data-t]')],nav=document.getElementById('nav');
+nav.innerHTML=secs.map(s=>`<a href="#${s.id}" data-id="${s.id}">${s.dataset.t}</a>`).join('');
+const links=[...nav.querySelectorAll('a')];
+let cur=0;
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){cur=secs.indexOf(e.target);links.forEach((a,i)=>a.classList.toggle('on',i===cur));const on=links[cur];if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>io.observe(s));
+function go(d){const i=Math.max(0,Math.min(secs.length-1,cur+d));secs[i].scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('bPrev').addEventListener('click',()=>go(-1));
+document.getElementById('bNext').addEventListener('click',()=>go(1));
+const bn=document.getElementById('bNotes');
+function toggleNotes(){const on=document.body.classList.toggle('notes');bn.setAttribute('aria-pressed',on)}
+bn.addEventListener('click',toggleNotes);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1)}else if(e.key==='n'||e.key==='N'){toggleNotes()}});
+function fromHash(){const id=location.hash.slice(1);const s=id&&document.getElementById(id);if(s&&s.dataset.t)s.scrollIntoView({block:'start'})}
+window.addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+<script>{const lab=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};lab();new MutationObserver(lab).observe(document.body,{childList:true,subtree:true})}</script>
+<style>
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}.bar .brand:last-child{display:none}.tools button{padding:8px 10px}}
+.scroll{overflow-x:auto}
+</style>
+</body>
+</html>
