@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#FFF7EC,#12163A);--ink:light-dark(#1E2454,#F4EEE4);--soft:light-dark(#3E4470,#C9CDE6);--navy:#1E2454;--orange:#FF7A12;--peach:light-dark(#FDCB8E,#3A2E3A);--peach-ink:light-dark(#1E2454,#FDE3C4);--violet:light-dark(#7A3BA8,#C9A4EA);--line:light-dark(#E8DCCB,#2C3264);--card:light-dark(#FFFFFF,#1A1F4A);--band:light-dark(#FDEBD3,#191E46)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:120px}
+html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Bitter',Georgia,serif;overflow-x:clip}
 h1,h2,h3{font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
 h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:20px}h3{font-size:20px;line-height:1.25;margin-bottom:8px}
@@ -29,7 +29,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 body.notes .note{display:block}.note::before{content:"Nota del orador · ";font-weight:700;color:var(--orange)}
 .src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.src a{font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--card)}.src a:hover{border-color:var(--orange)}.src a::after{content:" ↗";color:var(--orange)}
 .callout{background:var(--peach);color:var(--peach-ink);border-left:6px solid var(--orange);padding:18px 22px;margin-top:24px}.callout p{margin:0;max-width:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -448,7 +448,7 @@ const secs=[...document.querySelectorAll('section[data-t]')],nav=document.getEle
 nav.innerHTML=secs.map(s=>`<a href="#${s.id}" data-id="${s.id}">${s.dataset.t}</a>`).join('');
 const links=[...nav.querySelectorAll('a')];
 let cur=0;
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){cur=secs.indexOf(e.target);links.forEach((a,i)=>a.classList.toggle('on',i===cur));const on=links[cur];if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){cur=secs.indexOf(e.target);links.forEach((a,i)=>a.classList.toggle('on',i===cur));const on=links[cur];if(on){const l=on.offsetLeft-nav.clientWidth/2+on.offsetWidth/2;nav.scrollTo({left:Math.max(0,l)})}}})},{rootMargin:'-45% 0px -50% 0px'});
 secs.forEach(s=>io.observe(s));
 function go(d){const i=Math.max(0,Math.min(secs.length-1,cur+d));secs[i].scrollIntoView({behavior:'smooth',block:'start'})}
 document.getElementById('bPrev').addEventListener('click',()=>go(-1));
